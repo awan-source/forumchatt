@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Studio Forum — Multi-Agent Konsultasi Aplikasi & Web</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Kiri: Daftar Agent & Status Proyek -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">AI</div>
+        <div>
+          <h1>DevForum AI</h1>
+          <p>Multi-Agent Project Studio</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h2 class="section-title">Anggota Forum (Agents)</h2>
+        <ul class="agent-list">
+          <li class="agent-item active" data-mention="@cs">
+            <span class="avatar avatar-cs">CS</span>
+            <div class="agent-meta">
+              <div class="agent-name">Nadia — AI Konsultan & CS</div>
+              <div class="agent-role">Pengumpul data & saran fitur</div>
+            </div>
+            <span class="status-dot online" title="Online"></span>
+          </li>
+          <li class="agent-item active" data-mention="@uiux">
+            <span class="avatar avatar-uiux">UX</span>
+            <div class="agent-meta">
+              <div class="agent-name">Raka — UI/UX Designer</div>
+              <div class="agent-role">Saran tema, warna & layout</div>
+            </div>
+            <span class="status-dot online" title="Online"></span>
+          </li>
+          <li class="agent-item active" data-mention="@analyst">
+            <span class="avatar avatar-analyst">SA</span>
+            <div class="agent-meta">
+              <div class="agent-name">Bima — System Analyst</div>
+              <div class="agent-role">Analisis data & Flowchart</div>
+            </div>
+            <span class="status-dot online" title="Online"></span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <h2 class="section-title">Kelengkapan Data Klien</h2>
+        <div class="progress-card">
+          <div class="progress-header">
+            <span>Progres Data</span>
+            <strong id="completeness-percent">0%</strong>
+          </div>
+          <div class="progress-bar">
+            <div id="completeness-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <ul id="checklist-items" class="checklist"></ul>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btn-open-settings" class="btn btn-secondary btn-full">
+          ⚙️ Pengaturan AI (Opsional)
+        </button>
+        <button id="btn-reset-chat" class="btn btn-ghost btn-full">
+          🔄 Mulai Proyek Baru
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area Tengah: Forum Chat -->
+    <main class="chat-panel">
+      <header class="chat-header">
+        <div>
+          <h2># forum-konsultasi-proyek</h2>
+          <p class="subtitle">
+            Ceritakan ide aplikasi/web Anda. Gunakan <code>@cs</code>, <code>@uiux</code>, atau <code>@analyst</code> untuk memanggil agent tertentu, atau kirim pesan biasa agar tim merespon bersama.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-ask-cs" class="chip-btn" title="Cek kekurangan data">@cs Cek Data</button>
+          <button id="btn-ask-uiux" class="chip-btn" title="Minta saran tema & tampilan">@uiux Saran Tema</button>
+          <button id="btn-ask-analyst" class="chip-btn" title="Buat flowchart sistem">@analyst Buat Flowchart</button>
+        </div>
+      </header>
+
+      <div id="chat-messages" class="chat-messages">
+        <!-- Pesan di-render secara dinamis -->
+      </div>
+
+      <div id="typing-indicator" class="typing-indicator hidden">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span id="typing-text">Agent sedang mengetik...</span>
+      </div>
+
+      <div class="quick-prompts">
+        <span class="quick-label">Contoh cepat:</span>
+        <button class="quick-btn" data-prompt="Saya ingin membuat aplikasi toko online jualan pakaian dengan fitur keranjang dan pembayaran.">
+          🛍️ Toko Online Baju
+        </button>
+        <button class="quick-btn" data-prompt="Saya butuh website booking klinik dokter gigi untuk pasien dan jadwal dokter.">
+          🏥 Booking Klinik
+        </button>
+        <button class="quick-btn" data-prompt="Saya mau buat sistem kasir POS untuk kafe beserta laporan stok bahan.">
+          ☕ Kasir & Stok Kafe
+        </button>
+      </div>
+
+      <form id="chat-form" class="chat-input-area">
+        <textarea
+          id="chat-input"
+          rows="2"
+          placeholder="Tulis kebutuhan aplikasi/web Anda di sini... (Enter untuk kirim, Shift+Enter baris baru)"
+        ></textarea>
+        <button type="submit" class="btn btn-primary send-btn">Kirim</button>
+      </form>
+    </main>
+
+    <!-- Panel Kanan: Workspace Hasil Analisis (Brief, UI/UX, Flowchart) -->
+    <aside class="workspace-panel">
+      <div class="workspace-tabs">
+        <button class="tab-btn active" data-tab="tab-flowchart">📊 Flowchart</button>
+        <button class="tab-btn" data-tab="tab-uiux">🎨 UI/UX & Tema</button>
+        <button class="tab-btn" data-tab="tab-brief">📋 Data & Saran</button>
+      </div>
+
+      <!-- Tab 1: Flowchart System Analyst -->
+      <div id="tab-flowchart" class="tab-content active">
+        <div class="panel-header">
+          <div>
+            <h3>Flowchart Sistem</h3>
+            <p class="muted">Dihasilkan otomatis oleh Agent System Analyst</p>
+          </div>
+          <div class="panel-actions">
+            <button id="btn-download-svg" class="btn btn-xs btn-secondary">Unduh SVG</button>
+            <button id="btn-copy-mermaid" class="btn btn-xs btn-ghost">Salin Kode</button>
+          </div>
+        </div>
+        <div id="flowchart-container" class="flowchart-box">
+          <div class="empty-state">
+            Kirim deskripsi ide aplikasi Anda terlebih dahulu. Agent System Analyst akan menganalisis alur dan menggambar flowchart di sini.
+          </div>
+        </div>
+        <details class="code-details">
+          <summary>Lihat Kode Diagram (Mermaid)</summary>
+          <pre id="mermaid-code-preview"></pre>
+        </details>
+      </div>
+
+      <!-- Tab 2: UI/UX Designer -->
+      <div id="tab-uiux" class="tab-content">
+        <div class="panel-header">
+          <div>
+            <h3>Rekomendasi UI/UX & Tema</h3>
+            <p class="muted">Kurasi dari Agent UI/UX Designer</p>
+          </div>
+        </div>
+        <div id="uiux-preview" class="uiux-box">
+          <div class="empty-state">
+            Belum ada rekomendasi tema. Sebutkan jenis aplikasi Anda atau klik <strong>@uiux Saran Tema</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Data Pelanggan & Saran Kekurangan -->
+      <div id="tab-brief" class="tab-content">
+        <div class="panel-header">
+          <div>
+            <h3>Ringkasan Data & Kekurangan</h3>
+            <p class="muted">Dikelola oleh Agent CS / Konsultan</p>
+          </div>
+          <button id="btn-export-md" class="btn btn-xs btn-secondary">Export .MD</button>
+        </div>
+        <div id="brief-container" class="brief-box">
+          <!-- Terisi dinamis -->
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal Pengaturan API AI Opsional -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Pengaturan Mode Kecerdasan Agent</h3>
+        <button id="btn-close-modal" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">
+          Secara bawaan, forum ini berjalan dengan <strong>Mesin Analisis Lokal</strong> (tanpa API key). Anda dapat mengaktifkan mode LLM (OpenAI / OpenRouter / Endpoint kompatibel) agar respon lebih dinamis.
+        </p>
+        <label class="field">
+          <span>Mode Engine</span>
+          <select id="setting-mode">
+            <option value="local">Lokal Otomatis (Gratis & Offline-ready)</option>
+            <option value="openai">External LLM API (OpenAI Compatible)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>API Endpoint URL</span>
+          <input id="setting-endpoint" type="text" value="https://api.openai.com/v1/chat/completions" />
+        </label>
+        <label class="field">
+          <span>Model</span>
+          <input id="setting-model" type="text" value="gpt-4o-mini" />
+        </label>
+        <label class="field">
+          <span>API Key (Disimpan di browser lokal)</span>
+          <input id="setting-apikey" type="password" placeholder="sk-..." />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-settings" class="btn btn-primary">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/agents.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
