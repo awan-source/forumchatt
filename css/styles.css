@@ -824,31 +824,124 @@ body {
 .mockup-tile { border-radius: 9px; padding: 10px; min-height: 54px; }
 .mockup-tile strong { display: block; margin-bottom: 3px; }
 
-/* Responsive: panel hasil (termasuk kolom tagih UI/UX) tidak boleh hilang,
-   cukup ditumpuk di bawah chat pada layar kecil */
+/* ===== Mode HP =====
+   Aktif otomatis di layar <= 768px, atau manual lewat tombol
+   "Tampilan" (body.mobile-mode). Semua panel ditumpuk satu kolom
+   dan bisa dibuka lewat navigasi bawah, tidak ada yang disembunyikan. */
+.mobile-nav { display: none; }
+
+body.mobile-mode { overflow-y: auto; overflow-x: hidden; }
+body.mobile-mode .app-shell {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: 74px; /* ruang untuk navigasi bawah */
+  border-left: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+}
+body.mobile-mode .chat-panel {
+  order: 1;
+  height: 100dvh;
+  min-height: 560px;
+}
+body.mobile-mode .workspace-panel {
+  order: 2;
+  height: auto;
+  min-height: 0;
+  border-left: none;
+  border-top: 1px solid var(--border-color);
+}
+body.mobile-mode .sidebar {
+  order: 3;
+  display: flex;
+  overflow: visible;
+  border-right: none;
+  border-top: 1px solid var(--border-color);
+}
+body.mobile-mode .tab-content { overflow: visible; }
+body.mobile-mode .chat-header { padding: 10px 12px; }
+body.mobile-mode .chat-header h2 { font-size: 14px; }
+body.mobile-mode .subtitle { font-size: 11px; }
+body.mobile-mode .header-actions {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+body.mobile-mode .chip-btn { white-space: nowrap; flex-shrink: 0; }
+body.mobile-mode .chat-messages { padding: 12px; gap: 12px; }
+body.mobile-mode .message-row { max-width: 100%; }
+body.mobile-mode .message-bubble { min-width: 0; overflow-wrap: anywhere; }
+body.mobile-mode .quick-prompts {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 8px 12px;
+}
+body.mobile-mode .quick-btn { white-space: nowrap; flex-shrink: 0; }
+body.mobile-mode .chat-input-area { padding: 10px 12px; }
+body.mobile-mode .workspace-tabs { position: sticky; top: 0; z-index: 5; }
+body.mobile-mode .tab-btn { font-size: 11px; padding: 11px 4px; }
+body.mobile-mode .palette-row { flex-wrap: wrap; }
+body.mobile-mode .swatch { flex: 1 1 40%; }
+body.mobile-mode .mockup-grid { grid-template-columns: 1fr; }
+body.mobile-mode .uiux-chat-form { flex-direction: column; align-items: stretch; }
+body.mobile-mode .uiux-chat-form .btn { width: 100%; }
+body.mobile-mode .panel-header { flex-wrap: wrap; }
+body.mobile-mode .modal-card { width: 94%; max-height: 92dvh; overflow-y: auto; }
+
+body.mobile-mode .mobile-nav {
+  display: flex;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 100%;
+  max-width: 480px;
+  z-index: 40;
+  background: rgba(11, 17, 32, 0.97);
+  border-top: 1px solid var(--border-color);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+.mobile-nav-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 17px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 2px;
+  border-radius: 9px;
+}
+.mobile-nav-btn span { font-size: 10px; font-weight: 600; }
+.mobile-nav-btn.active { color: #fff; background: var(--bg-surface-hover); }
+
+/* Mode Desktop paksa di layar kecil: tata letak desktop dipertahankan,
+   halaman bisa digeser menyamping. */
+body.desktop-mode { overflow: auto; }
+body.desktop-mode .app-shell { min-width: 1080px; }
+
+/* Layar sedang (tablet / laptop kecil): panel hasil ditumpuk di bawah,
+   tidak disembunyikan. */
 @media (max-width: 1120px) {
-  body { overflow: auto; }
-  .app-shell {
+  body:not(.mobile-mode):not(.desktop-mode) { overflow: auto; }
+  body:not(.mobile-mode):not(.desktop-mode) .app-shell {
     grid-template-columns: 240px 1fr;
     grid-template-rows: minmax(560px, 100vh) auto;
     height: auto;
     min-height: 100vh;
   }
-  .workspace-panel {
+  body:not(.mobile-mode):not(.desktop-mode) .workspace-panel {
     grid-column: 1 / -1;
     height: auto;
     min-height: 520px;
     border-left: none;
     border-top: 1px solid var(--border-color);
   }
-}
-
-@media (max-width: 768px) {
-  .app-shell {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(560px, 100vh) auto;
-  }
-  .sidebar { display: none; }
-  .message-row { max-width: 100%; }
-  .mockup-grid { grid-template-columns: 1fr; }
 }

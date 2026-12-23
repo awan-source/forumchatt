@@ -614,6 +614,54 @@
     alert('Pengaturan AI disimpan!');
   });
 
+  // ===== Mode tampilan: Otomatis / HP / Desktop =====
+  // Otomatis = Mode HP di layar <= 768px, desktop di layar lebar.
+  // Di Mode HP semua panel ditumpuk satu kolom + navigasi bawah,
+  // jadi forum, UI/UX, flowchart, data, dan daftar agent tetap kelihatan.
+  const viewModeBtn = document.getElementById('btn-view-mode');
+  let viewMode = 'auto';
+  try {
+    const savedMode = localStorage.getItem('devforum_view_mode');
+    if (['auto', 'mobile', 'desktop'].includes(savedMode)) viewMode = savedMode;
+  } catch (e) { /* abaikan, pakai otomatis */ }
+  const mobileQuery = window.matchMedia ? window.matchMedia('(max-width: 768px)') : null;
+
+  function applyViewMode() {
+    const isMobile = viewMode === 'mobile' || (viewMode === 'auto' && mobileQuery && mobileQuery.matches);
+    document.body.classList.toggle('mobile-mode', isMobile);
+    document.body.classList.toggle('desktop-mode', viewMode === 'desktop');
+    const label = viewMode === 'mobile' ? '📱 Tampilan: HP'
+      : viewMode === 'desktop' ? '🖥️ Tampilan: Desktop'
+      : `🔄 Tampilan: Otomatis (${isMobile ? 'HP' : 'Desktop'})`;
+    viewModeBtn.textContent = label;
+  }
+
+  viewModeBtn.addEventListener('click', () => {
+    viewMode = viewMode === 'auto' ? 'mobile' : viewMode === 'mobile' ? 'desktop' : 'auto';
+    try { localStorage.setItem('devforum_view_mode', viewMode); } catch (e) { /* tetap jalan */ }
+    applyViewMode();
+  });
+  if (mobileQuery && mobileQuery.addEventListener) {
+    mobileQuery.addEventListener('change', applyViewMode);
+  }
+  applyViewMode();
+
+  // Navigasi bawah Mode HP
+  document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mobile-nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      const target = btn.dataset.mobileTarget;
+      if (target === 'forum') {
+        document.getElementById('panel-forum').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (target === 'agent') {
+        document.getElementById('panel-agent').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        switchTab(target === 'uiux' ? 'tab-uiux' : target === 'flowchart' ? 'tab-flowchart' : 'tab-brief');
+        document.getElementById('panel-workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
   // Start
   sendWelcomeMessages();
   refreshWorkspace();

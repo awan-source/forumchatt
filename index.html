@@ -11,7 +11,7 @@
 <body>
   <div class="app-shell">
     <!-- Sidebar Kiri: Daftar Agent & Status Proyek -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="panel-agent">
       <div class="brand">
         <div class="brand-logo">AI</div>
         <div>
@@ -75,7 +75,7 @@
     </aside>
 
     <!-- Area Tengah: Forum Chat -->
-    <main class="chat-panel">
+    <main class="chat-panel" id="panel-forum">
       <header class="chat-header">
         <div>
           <h2># forum-konsultasi-proyek</h2>
@@ -87,6 +87,7 @@
           <button id="btn-ask-cs" class="chip-btn" title="Cek kekurangan data">@cs Cek Data</button>
           <button id="btn-ask-uiux" class="chip-btn" title="Minta saran tema & tampilan">@uiux Saran Tema</button>
           <button id="btn-ask-analyst" class="chip-btn" title="Buat flowchart sistem">@analyst Buat Flowchart</button>
+          <button id="btn-view-mode" class="chip-btn" title="Ganti mode tampilan: Otomatis / HP / Desktop">📱 Tampilan: Otomatis</button>
         </div>
       </header>
 
@@ -123,7 +124,7 @@
     </main>
 
     <!-- Panel Kanan: Workspace Hasil Analisis (Brief, UI/UX, Flowchart) -->
-    <aside class="workspace-panel">
+    <aside class="workspace-panel" id="panel-workspace">
       <div class="workspace-tabs">
         <button class="tab-btn active" data-tab="tab-flowchart">📊 Flowchart</button>
         <button class="tab-btn" data-tab="tab-uiux">🎨 UI/UX & Tema</button>
@@ -210,6 +211,15 @@
       </div>
     </aside>
   </div>
+
+  <!-- Navigasi bawah khusus Mode HP: semua panel tetap bisa dibuka -->
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Navigasi Mode HP">
+    <button type="button" class="mobile-nav-btn active" data-mobile-target="forum">💬<span>Forum</span></button>
+    <button type="button" class="mobile-nav-btn" data-mobile-target="uiux">🎨<span>UI/UX</span></button>
+    <button type="button" class="mobile-nav-btn" data-mobile-target="flowchart">📊<span>Flowchart</span></button>
+    <button type="button" class="mobile-nav-btn" data-mobile-target="brief">📋<span>Data</span></button>
+    <button type="button" class="mobile-nav-btn" data-mobile-target="agent">👥<span>Agent</span></button>
+  </nav>
 
   <!-- Modal Pengaturan API AI Opsional -->
   <div id="settings-modal" class="modal hidden">
