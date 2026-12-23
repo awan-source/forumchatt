@@ -719,21 +719,136 @@ body {
   cursor: pointer;
 }
 
-/* Responsive */
+/* Kolom chat tagih hasil UI/UX */
+.uiux-chat-card {
+  background: var(--bg-surface);
+  border: 1px solid rgba(236, 72, 153, 0.45);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.uiux-chat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.uiux-chat-head h4 { font-size: 13px; margin-bottom: 4px; }
+.uiux-status {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.uiux-status.waiting { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+.uiux-status.working { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+.uiux-status.ready { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+.uiux-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 10px;
+  background: #0f172a;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+.uiux-msg {
+  font-size: 12px;
+  line-height: 1.55;
+  padding: 9px 11px;
+  border-radius: 10px;
+  max-width: 94%;
+}
+.uiux-msg p { margin-top: 3px; }
+.uiux-msg ul { margin: 6px 0 6px 16px; }
+.uiux-msg.agent {
+  align-self: flex-start;
+  background: var(--bg-surface-hover);
+  border-left: 3px solid var(--uiux-color);
+}
+.uiux-msg.user {
+  align-self: flex-end;
+  background: #1e3a8a;
+  border: 1px solid #3b82f6;
+}
+.uiux-quick-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.uiux-chat-form { display: flex; gap: 8px; align-items: flex-end; }
+.uiux-chat-form textarea {
+  flex: 1;
+  background: #0f172a;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 9px 11px;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 13px;
+  resize: none;
+  outline: none;
+}
+.uiux-chat-form textarea:focus { border-color: var(--uiux-color); }
+
+/* Preview mockup hasil UI/UX */
+.mockup-frame {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  font-size: 12px;
+}
+.mockup-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  font-weight: 700;
+}
+.mockup-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.55); }
+.mockup-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.mockup-hero { border-radius: 10px; padding: 14px; }
+.mockup-hero strong { font-size: 15px; display: block; margin-bottom: 4px; }
+.mockup-cta {
+  display: inline-block;
+  margin-top: 9px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.mockup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mockup-grid.mobile { grid-template-columns: 1fr; }
+.mockup-tile { border-radius: 9px; padding: 10px; min-height: 54px; }
+.mockup-tile strong { display: block; margin-bottom: 3px; }
+
+/* Responsive: panel hasil (termasuk kolom tagih UI/UX) tidak boleh hilang,
+   cukup ditumpuk di bawah chat pada layar kecil */
 @media (max-width: 1120px) {
+  body { overflow: auto; }
   .app-shell {
     grid-template-columns: 240px 1fr;
+    grid-template-rows: minmax(560px, 100vh) auto;
+    height: auto;
+    min-height: 100vh;
   }
   .workspace-panel {
-    display: none;
+    grid-column: 1 / -1;
+    height: auto;
+    min-height: 520px;
+    border-left: none;
+    border-top: 1px solid var(--border-color);
   }
 }
 
 @media (max-width: 768px) {
   .app-shell {
     grid-template-columns: 1fr;
+    grid-template-rows: minmax(560px, 100vh) auto;
   }
-  .sidebar {
-    display: none;
-  }
+  .sidebar { display: none; }
+  .message-row { max-width: 100%; }
+  .mockup-grid { grid-template-columns: 1fr; }
 }

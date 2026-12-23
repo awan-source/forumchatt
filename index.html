@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Studio Forum — Multi-Agent Konsultasi Aplikasi & Web</title>
   <link rel="stylesheet" href="css/styles.css" />
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <!-- defer: agent & chat tetap jalan walau CDN flowchart lambat/gagal dimuat -->
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -164,6 +165,33 @@
           <div class="empty-state">
             Belum ada rekomendasi tema. Sebutkan jenis aplikasi Anda atau klik <strong>@uiux Saran Tema</strong>.
           </div>
+        </div>
+
+        <!-- Kolom chat khusus untuk menagih & merevisi hasil UI/UX -->
+        <div class="uiux-chat-card">
+          <div class="uiux-chat-head">
+            <div>
+              <h4>💬 Chat Tagih Hasil UI/UX</h4>
+              <p class="muted">Tanya langsung ke Raka di sini, misalnya: “mana hasilnya?”, “ganti warna biru”, atau “buat versi mobile”.</p>
+            </div>
+            <span id="uiux-status" class="uiux-status waiting">Belum ditagih</span>
+          </div>
+          <div id="uiux-chat-log" class="uiux-chat-log" aria-live="polite">
+            <div class="uiux-msg agent">
+              <strong>Raka — UI/UX Designer</strong>
+              <p>Halo! Kalau konsep proyeknya sudah diceritakan di forum, tekan <b>Tagih Hasil UI/UX</b> dan saya langsung serahkan preview hasilnya di atas. Belum cerita? Tulis konsepnya di kolom ini saja, nanti saya buatkan hasilnya.</p>
+            </div>
+          </div>
+          <div class="uiux-quick-row">
+            <button type="button" id="btn-tagih-uiux" class="btn btn-primary btn-xs">🎨 Tagih Hasil UI/UX</button>
+            <button type="button" class="btn btn-secondary btn-xs uiux-quick" data-uiux-prompt="Ganti warnanya jadi biru dan lebih gelap">Warna biru gelap</button>
+            <button type="button" class="btn btn-secondary btn-xs uiux-quick" data-uiux-prompt="Buat tampilannya untuk mobile / HP">Versi mobile</button>
+            <button type="button" class="btn btn-secondary btn-xs uiux-quick" data-uiux-prompt="Buat tampilannya lebih minimalis dan terang">Minimalis terang</button>
+          </div>
+          <form id="uiux-chat-form" class="uiux-chat-form">
+            <textarea id="uiux-chat-input" rows="2" placeholder="Tulis untuk Raka… contoh: mana hasil UI/UX-nya? / ganti warna hijau / konsepnya toko online baju"></textarea>
+            <button type="submit" class="btn btn-primary">Kirim ke Raka</button>
+          </form>
         </div>
       </div>
 

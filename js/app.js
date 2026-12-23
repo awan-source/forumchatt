@@ -5,6 +5,8 @@
   let projectState = Engine.createInitialState();
   let messageCount = 0;
   let aiSettings = loadSettings();
+  let uiuxOverrides = {}; // revisi dari kolom chat UI/UX: warna, gelap/terang, mobile
+  let uiuxBusy = false;
 
   // Elemen DOM
   const chatMessages = document.getElementById('chat-messages');
@@ -21,6 +23,10 @@
   const mermaidCodePreview = document.getElementById('mermaid-code-preview');
   const uiuxPreview = document.getElementById('uiux-preview');
   const briefContainer = document.getElementById('brief-container');
+  const uiuxChatLog = document.getElementById('uiux-chat-log');
+  const uiuxChatForm = document.getElementById('uiux-chat-form');
+  const uiuxChatInput = document.getElementById('uiux-chat-input');
+  const uiuxStatus = document.getElementById('uiux-status');
 
   // Modal Settings
   const settingsModal = document.getElementById('settings-modal');
@@ -36,13 +42,15 @@
     analyst: { name: 'Bima — System Analyst', badge: 'Analyst', avatar: 'SA', rowClass: 'analyst', badgeClass: 'badge-analyst', avatarClass: 'avatar-analyst' }
   };
 
-  // Inisialisasi Mermaid
-  if (window.mermaid) {
-    window.mermaid.initialize({
-      startOnLoad: false,
-      theme: 'default',
-      securityLevel: 'loose'
-    });
+  // Inisialisasi Mermaid secara lazy: script CDN dimuat dengan defer agar
+  // chat/agent tetap berjalan walau CDN lambat atau tidak ada internet.
+  let mermaidReady = false;
+  function ensureMermaid() {
+    if (window.mermaid && !mermaidReady) {
+      window.mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
+      mermaidReady = true;
+    }
+    return Boolean(window.mermaid);
   }
 
   function loadSettings() {
@@ -200,6 +208,12 @@
       </div>
 
       <div class="card">
+        <h4>Preview Hasil UI/UX ${uiuxOverrides.mobile ? '(Versi Mobile)' : ''}</h4>
+        ${renderUiuxMockup(p)}
+        <p class="muted" style="margin-top:8px;">Belum cocok? Tagih / minta revisi lewat kolom chat di bawah, misalnya “ganti warna hijau” atau “buat versi mobile”.</p>
+      </div>
+
+      <div class="card">
         <h4>Tipografi & Tata Letak</h4>
         <p class="muted" style="margin-bottom:8px;"><strong>Font:</strong> ${escapeHTML(p.typography)}</p>
         <ul style="margin-left:16px; font-size:12px; color:#cbd5e1; line-height:1.6;">
@@ -207,6 +221,127 @@
         </ul>
       </div>
     `;
+  }
+
+  function renderUiuxMockup(p) {
+    const primary = (p.palette[0] && p.palette[0].hex) || '#2563EB';
+    const accent = (p.palette[1] && p.palette[1].hex) || primary;
+    const surface = (p.palette[3] && p.palette[3].hex) || '#F8FAFC';
+    const surfaceText = (p.palette[3] && p.palette[3].text) || '#0F172A';
+    const title = projectState.projectName || p.domainLabel;
+    const tiles = [...projectState.mentionedFeatures, ...projectState.missingRecommendations].slice(0, 3);
+    const tileHtml = (tiles.length ? tiles : p.layoutNotes.slice(0, 3))
+      .map((t) => `<div class="mockup-tile" style="background:${surface};color:${surfaceText};border:1px solid ${accent}33;"><strong>${escapeHTML(t)}</strong><span>Bagian utama tampilan</span></div>`)
+      .join('');
+    return `
+      <div class="mockup-frame">
+        <div class="mockup-bar" style="background:${primary};color:#fff;">
+          <span class="mockup-dot"></span><span class="mockup-dot"></span><span class="mockup-dot"></span>
+          <span>${escapeHTML(title)}</span>
+        </div>
+        <div class="mockup-body" style="background:${surface};color:${surfaceText};">
+          <div class="mockup-hero" style="background:${primary};color:#fff;">
+            <strong>${escapeHTML(title)}</strong>
+            <span>${escapeHTML(p.style)}</span><br>
+            <span class="mockup-cta" style="background:${accent};color:#fff;">Mulai Sekarang</span>
+          </div>
+          <div class="mockup-grid ${uiuxOverrides.mobile ? 'mobile' : ''}">${tileHtml}</div>
+        </div>
+      </div>`;
+  }
+
+  function setUiuxStatus(text, cls) {
+    uiuxStatus.textContent = text;
+    uiuxStatus.className = `uiux-status ${cls}`;
+  }
+
+  function appendUiuxChat(role, html) {
+    const div = document.createElement('div');
+    div.className = `uiux-msg ${role}`;
+    div.innerHTML = role === 'agent' ? `<strong>Raka — UI/UX Designer</strong>${html}` : `<strong>Anda</strong>${html}`;
+    uiuxChatLog.appendChild(div);
+    uiuxChatLog.scrollTop = uiuxChatLog.scrollHeight;
+  }
+
+  const UIUX_COLORS = {
+    biru: '#2563EB', hijau: '#059669', ungu: '#7C3AED', merah: '#DC2626',
+    pink: '#DB2777', 'merah muda': '#DB2777', oranye: '#EA580C', orange: '#EA580C',
+    kuning: '#D97706', cokelat: '#78350F', coklat: '#78350F', hitam: '#0F172A', tosca: '#0D9488'
+  };
+
+  function parseUiuxRevision(text) {
+    const lower = text.toLowerCase();
+    const notes = [];
+    for (const [name, hex] of Object.entries(UIUX_COLORS)) {
+      if (lower.includes(name)) { uiuxOverrides.primary = hex; notes.push(`warna utama jadi ${name} (${hex})`); break; }
+    }
+    if (/gelap|dark/.test(lower)) { uiuxOverrides.dark = true; notes.push('tema lebih gelap'); }
+    if (/terang|light|minimalis|minimalist|bersih/.test(lower)) { uiuxOverrides.dark = false; uiuxOverrides.minimal = true; notes.push('tema terang & minimalis'); }
+    if (/mobile|\bhp\b|android|ios|ponsel/.test(lower)) { uiuxOverrides.mobile = true; notes.push('tata letak versi mobile'); }
+    if (/desktop|laptop|versi web/.test(lower)) { uiuxOverrides.mobile = false; notes.push('tata letak versi desktop/web'); }
+    return notes;
+  }
+
+  function applyUiuxOverrides() {
+    const plan = projectState.uiuxPlan;
+    if (!plan) return;
+    if (uiuxOverrides.primary && plan.palette[0]) {
+      plan.palette[0] = { ...plan.palette[0], hex: uiuxOverrides.primary, text: '#FFFFFF' };
+    }
+    if (uiuxOverrides.dark) {
+      plan.palette[3] = { name: 'Surface', hex: '#0F172A', text: '#F1F5F9' };
+      if (!plan.style.includes('gelap')) plan.style += ' — versi gelap (dark mode)';
+    }
+    if (uiuxOverrides.minimal && !plan.style.includes('minimalis')) {
+      plan.style += ' — disederhanakan jadi minimalis & terang';
+    }
+    if (uiuxOverrides.mobile) plan.platformNote = 'Aplikasi Mobile (Android/iOS) — tata letak 1 kolom';
+  }
+
+  function isRevisionOnly(text) {
+    const lower = text.toLowerCase();
+    const hasConcept = /aplikasi|web|toko|klinik|kasir|kursus|sistem|booking|jualan|sekolah|kafe|restoran/.test(lower);
+    const hasRevision = /warna|gelap|terang|minimalis|mobile|biru|hijau|ungu|merah|pink|oranye/.test(lower);
+    return hasRevision && !hasConcept;
+  }
+
+  // Inti perbaikan: menagih hasil UI/UX dari kolom chat khusus.
+  async function demandUiuxResult(customText) {
+    if (uiuxBusy) return;
+    const text = (customText || '').trim();
+    switchTab('tab-uiux');
+    appendUiuxChat('user', `<p>${escapeHTML(text || 'Raka, mana hasil UI/UX-nya? Tolong serahkan sekarang.')}</p>`);
+
+    let revisionNotes = [];
+    if (text) {
+      revisionNotes = parseUiuxRevision(text);
+      if (!isRevisionOnly(text)) Engine.extractDataFromMessage(text, projectState);
+    }
+
+    if (!projectState.domainKey) {
+      setUiuxStatus('Menunggu konsep', 'waiting');
+      appendUiuxChat('agent', `<p>Saya siap, tapi konsep proyeknya belum saya terima, jadi hasilnya belum bisa saya buat yang sesuai. Tulis konsepnya di kolom ini saja, contoh: <em>“toko online baju dengan keranjang dan pembayaran”</em> atau <em>“website booking klinik gigi”</em> — langsung saya serahkan preview UI/UX-nya di sini.</p>`);
+      uiuxChatInput.focus();
+      refreshWorkspace();
+      return;
+    }
+
+    uiuxBusy = true;
+    setUiuxStatus('Sedang dibuat…', 'working');
+    showTyping('Raka (UI/UX Designer) sedang menyiapkan hasil UI/UX...');
+    await delay(550);
+
+    const responseHtml = Engine.generateUIUXResponse(projectState);
+    applyUiuxOverrides();
+    hideTyping();
+    uiuxBusy = false;
+    setUiuxStatus('Hasil siap ✓', 'ready');
+
+    const revisionText = revisionNotes.length ? `<p>Revisi diterapkan: <strong>${escapeHTML(revisionNotes.join(', '))}</strong>.</p>` : '';
+    appendUiuxChat('agent', `<p>Selesai! Hasil UI/UX untuk <strong>${escapeHTML(projectState.uiuxPlan.domainLabel)}</strong> sudah saya serahkan — preview tampilannya ada di kartu <strong>Preview Hasil UI/UX</strong> di atas, lengkap dengan tema “${escapeHTML(projectState.uiuxPlan.themeName)}”, palet warna, dan tata letaknya.</p>${revisionText}<p>Kalau mau diubah, tulis saja di kolom ini, misalnya “ganti warna ungu” atau “buat versi mobile”.</p>`);
+    appendMessage('uiux', responseHtml + revisionText, false);
+    refreshWorkspace();
+    uiuxPreview.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   async function renderFlowchartPanel() {
@@ -221,7 +356,7 @@
       return;
     }
 
-    if (window.mermaid) {
+    if (ensureMermaid()) {
       try {
         const id = 'mermaid-svg-' + Date.now();
         const { svg } = await window.mermaid.render(id, code);
@@ -290,7 +425,17 @@
 
   function getLocalAgentResponse(agentKey, userText) {
     if (agentKey === 'cs') return Engine.generateCSResponse(userText, projectState);
-    if (agentKey === 'uiux') return Engine.generateUIUXResponse(projectState);
+    if (agentKey === 'uiux') {
+      if (!projectState.domainKey) {
+        setUiuxStatus('Menunggu konsep', 'waiting');
+        return '<p>Saya siap membuatkan hasil UI/UX, tapi konsep proyeknya belum saya terima. Ceritakan dulu idenya di forum ini, atau tulis di <strong>kolom Chat Tagih Hasil UI/UX</strong> di tab 🎨 UI/UX &amp; Tema — setelah itu tekan <strong>Tagih Hasil UI/UX</strong> dan preview-nya langsung saya serahkan.</p>';
+      }
+      const html = Engine.generateUIUXResponse(projectState);
+      applyUiuxOverrides();
+      setUiuxStatus('Hasil siap ✓', 'ready');
+      appendUiuxChat('agent', '<p>Hasil UI/UX terbaru sudah saya serahkan di kartu <strong>Preview Hasil UI/UX</strong> di atas. Mau revisi warna/tampilan? Tulis di kolom ini.</p>');
+      return html;
+    }
     if (agentKey === 'analyst') return Engine.generateAnalystResponse(projectState);
     return '';
   }
@@ -345,8 +490,25 @@
   });
 
   document.getElementById('btn-ask-uiux').addEventListener('click', () => {
-    switchTab('tab-uiux');
-    handleUserMessage('@uiux Tolong buatkan saran tampilan, tema warna, dan layout.');
+    demandUiuxResult('');
+  });
+
+  // Kolom chat tagih hasil UI/UX
+  document.getElementById('btn-tagih-uiux').addEventListener('click', () => demandUiuxResult(''));
+  document.querySelectorAll('.uiux-quick').forEach((btn) => {
+    btn.addEventListener('click', () => demandUiuxResult(btn.dataset.uiuxPrompt));
+  });
+  uiuxChatForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = uiuxChatInput.value;
+    uiuxChatInput.value = '';
+    demandUiuxResult(val);
+  });
+  uiuxChatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      uiuxChatForm.dispatchEvent(new Event('submit'));
+    }
   });
 
   document.getElementById('btn-ask-analyst').addEventListener('click', () => {
@@ -419,6 +581,10 @@
   document.getElementById('btn-reset-chat').addEventListener('click', () => {
     projectState = Engine.createInitialState();
     messageCount = 0;
+    uiuxOverrides = {};
+    setUiuxStatus('Belum ditagih', 'waiting');
+    uiuxChatLog.innerHTML = '';
+    appendUiuxChat('agent', '<p>Proyek baru dimulai. Ceritakan konsepnya di forum atau di kolom ini, lalu tekan <b>Tagih Hasil UI/UX</b> untuk menerima preview hasilnya.</p>');
     sendWelcomeMessages();
     refreshWorkspace();
   });
@@ -443,7 +609,7 @@
       model: settingModel.value.trim(),
       apiKey: settingApiKey.value.trim()
     };
-    localStorage.setItem('devforum_ai_settings', JSON.stringify(aiSettings));
+    try { localStorage.setItem('devforum_ai_settings', JSON.stringify(aiSettings)); } catch (e) { /* tetap jalan tanpa penyimpanan */ }
     settingsModal.classList.add('hidden');
     alert('Pengaturan AI disimpan!');
   });

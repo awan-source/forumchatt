@@ -300,16 +300,16 @@ window.MultiAgentEngine = (function () {
     const missingQuestions = [];
 
     if (!state.platform) {
-      missingQuestions.push('Apakah sistem ini ingin dibuat berbasis **Website**, **Aplikasi Mobile (Android/iOS)**, atau keduanya?');
+      missingQuestions.push('Apakah sistem ini ingin dibuat berbasis <strong>Website</strong>, <strong>Aplikasi Mobile (Android/iOS)</strong>, atau keduanya?');
     }
     if (!state.targetUsers) {
-      missingQuestions.push('Siapa saja **pengguna (role)** yang akan mengakses sistem ini? (misal: Pelanggan, Kasir, Admin)');
+      missingQuestions.push('Siapa saja <strong>pengguna (role)</strong> yang akan mengakses sistem ini? (misal: Pelanggan, Kasir, Admin)');
     }
     if (!state.budgetOrTimeline) {
-      missingQuestions.push('Apakah ada **target waktu rilis** atau estimasi anggaran tertentu agar kami bisa menyarankan prioritas fitur (MVP)?');
+      missingQuestions.push('Apakah ada <strong>target waktu rilis</strong> atau estimasi anggaran tertentu agar kami bisa menyarankan prioritas fitur (MVP)?');
     }
     if (!state.projectName) {
-      missingQuestions.push('Apakah sudah ada **nama proyek / brand** yang ingin digunakan?');
+      missingQuestions.push('Apakah sudah ada <strong>nama proyek / brand</strong> yang ingin digunakan?');
     }
 
     const suggestions = state.missingRecommendations.slice(0, 4);
@@ -394,8 +394,8 @@ window.MultiAgentEngine = (function () {
     const lower = text.toLowerCase();
     const explicit = [];
     if (lower.includes('@cs') || lower.includes('@nadia')) explicit.push('cs');
-    if (lower.includes('@uiux') || lower.includes('@raka') || /warna|tema|tampilan|ui|ux|desain|layout/.test(lower)) explicit.push('uiux');
-    if (lower.includes('@analyst') || lower.includes('@bima') || /flowchart|alur|diagram|analisis|sistem/.test(lower)) explicit.push('analyst');
+    if (lower.includes('@uiux') || lower.includes('@raka') || /warna|tema|tampilan|desain|layout|preview|mockup|hasil ui|mana hasil|\bui\b|\bux\b|ui\/ux/.test(lower)) explicit.push('uiux');
+    if (lower.includes('@analyst') || lower.includes('@bima') || /flowchart|diagram|analisis alur|alur sistem/.test(lower)) explicit.push('analyst');
 
     if (explicit.length > 0) {
       return Array.from(new Set(explicit));
